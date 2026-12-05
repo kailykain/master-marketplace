@@ -2,4 +2,5 @@ doctrine_migrations:
     enable_service_migrations: true
     migrations_paths:
         'App\Migrations': '%kernel.project_dir%/src/Migrations'
+    organize_migrations: 'BY_YEAR'
     enable_profiler: false

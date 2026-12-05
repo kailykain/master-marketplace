@@ -9,3 +9,11 @@ framework:
             - submit
             - authenticate
             - logout
+
+when@test:
+    framework:
+        # В тестах используем stateful-токены: BrowserKit не отправляет Origin/Referer,
+        # без которых stateless-проверка не может пройти.
+        csrf_protection:
+            stateless_token_ids: []
+

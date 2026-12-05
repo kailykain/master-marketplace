@@ -2,6 +2,7 @@ twig:
     file_name_pattern: '*.twig'
     paths:
         '%kernel.project_dir%/src/Site/Presentation/Templates': Site
+        '%kernel.project_dir%/src/Identity/Presentation/Templates': Identity
 
 when@test:
     twig:

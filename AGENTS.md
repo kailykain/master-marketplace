@@ -154,9 +154,21 @@ Three specifics worth spelling out, because they are easy to get wrong:
 
 Install `symfony/test-pack` if it isn't already. Functional/HTTP tests extend
 `WebTestCase`; service-level tests extend `KernelTestCase`. Run
-`php bin/phpunit` (falls back to `vendor/bin/phpunit`). A feature isn't done
+`PHP_CONTAINER=mmp_php php bin/phpunit -c phpunit.dist.xml`. The project uses a
+non-standard PHPUnit config filename (`phpunit.dist.xml`), so `-c` is required;
+without it PHPUnit does not load the test environment. A feature isn't done
 until it has a test that exercises it the way a caller would, an HTTP request for
 a controller or a service call for a service, not just "it didn't throw."
+
+- `tests/bootstrap.php` forces `APP_ENV=test`, because the dev container sets
+  `APP_ENV=dev` in its environment.
+- The test `DATABASE_URL` is built in `config/packages/doctrine.yaml` under
+  `when@test` from `DB_PASSWORD_FILE`, so the DB password is not stored in code;
+  Doctrine appends the `_test` database-name suffix.
+- `users` has a PostgreSQL partial unique index
+  (`uniq_users_email_active ... WHERE status <> 'deleted'`), which Doctrine ORM
+  cannot express in mapping metadata. `doctrine:schema:validate` therefore
+  reports a sync difference; use `--skip-sync` to validate the mapping.
 
 ## Code style
 

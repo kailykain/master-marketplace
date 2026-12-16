@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Domain\Entity;
 
+use App\Identity\Domain\Enum\PermissionCode;
 use App\Identity\Infrastructure\Doctrine\Repository\RoleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -37,6 +38,12 @@ final class Role
 
     #[ORM\Column]
     private bool $isSystem;
+
+    /**
+     * @var list<string>
+     */
+    #[ORM\Column(type: 'json', options: ['default' => '[]'])]
+    private array $permissions = [];
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
@@ -94,6 +101,41 @@ final class Role
     public function isSystem(): bool
     {
         return $this->isSystem;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getPermissions(): array
+    {
+        return $this->permissions;
+    }
+
+    /**
+     * @param array<array-key, mixed>|null $permissions
+     */
+    public function setPermissions(?array $permissions): void
+    {
+        $result = [];
+
+        foreach ($permissions ?? [] as $value) {
+            if (!\is_string($value)) {
+                continue;
+            }
+
+            $permission = PermissionCode::tryFrom($value);
+
+            if (null !== $permission && !\in_array($permission->value, $result, true)) {
+                $result[] = $permission->value;
+            }
+        }
+
+        $this->permissions = $result;
+    }
+
+    public function hasPermission(PermissionCode $permission): bool
+    {
+        return \in_array($permission->value, $this->permissions, true);
     }
 
     public function getCreatedAt(): \DateTimeImmutable

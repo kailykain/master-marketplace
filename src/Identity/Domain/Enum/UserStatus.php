@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Identity\Domain\Enum;
 
-enum UserStatus: string
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+enum UserStatus: string implements TranslatableInterface
 {
     case ACTIVE = 'active';
     case BLOCKED = 'blocked';
@@ -27,5 +30,10 @@ enum UserStatus: string
             self::BLOCKED => 'Заблокирован',
             self::DELETED => 'Удалён',
         };
+    }
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $this->label();
     }
 }

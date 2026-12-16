@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Domain\Entity;
 
+use App\Identity\Domain\Constraint\UniqueUserEmail;
 use App\Identity\Domain\Enum\RoleCode;
 use App\Identity\Domain\Enum\UserStatus;
 use App\Identity\Infrastructure\Doctrine\Repository\UserRepository;
@@ -29,6 +30,7 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\NotBlank]
     #[Assert\Email]
     #[Assert\Length(max: 180)]
+    #[UniqueUserEmail]
     private string $email;
 
     /**
@@ -55,7 +57,9 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $deletedAt = null;
 
-    public function __construct(string $email, string $password)
+    private ?string $plainPassword = null;
+
+    public function __construct(string $email = '', string $password = '')
     {
         $this->email = self::normalizeEmail($email);
         $this->password = $password;
@@ -77,6 +81,11 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     public function changeEmail(string $email): void
+    {
+        $this->setEmail($email);
+    }
+
+    public function setEmail(string $email): void
     {
         $this->email = self::normalizeEmail($email);
     }
@@ -194,6 +203,34 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->deletedAt;
     }
 
+    public function getPlainPassword(): ?string
+    {
+        return $this->plainPassword;
+    }
+
+    public function setPlainPassword(?string $plainPassword): void
+    {
+        $this->plainPassword = null === $plainPassword || '' === $plainPassword ? null : $plainPassword;
+    }
+
+    public function erasePlainPassword(): void
+    {
+        $this->plainPassword = null;
+    }
+
+    public function setStatus(?UserStatus $status): void
+    {
+        if (null === $status) {
+            return;
+        }
+
+        match ($status) {
+            UserStatus::ACTIVE => $this->activate(),
+            UserStatus::BLOCKED => $this->block(),
+            UserStatus::DELETED => $this->markDeleted(),
+        };
+    }
+
     #[ORM\PreUpdate]
     public function touch(): void
     {
@@ -205,17 +242,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->email;
     }
 
-    /**
-     * @return non-empty-string
-     */
     private static function normalizeEmail(string $email): string
     {
-        $normalized = mb_strtolower(trim($email));
-
-        if ('' === $normalized) {
-            throw new \InvalidArgumentException('Email не может быть пустым.');
-        }
-
-        return $normalized;
+        return mb_strtolower(trim($email));
     }
 }

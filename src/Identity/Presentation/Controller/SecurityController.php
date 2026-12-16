@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Presentation\Controller;
 
+use App\Identity\Domain\Enum\PermissionCode;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -15,7 +16,9 @@ final class SecurityController extends AbstractController
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
         if (null !== $this->getUser()) {
-            return $this->redirectToRoute($this->isGranted('ROLE_ADMIN') ? 'admin' : 'homepage');
+            return $this->redirectToRoute(
+                $this->isGranted(PermissionCode::ADMIN_ACCESS->value) ? 'admin' : 'homepage'
+            );
         }
 
         return $this->render('@Identity/security/login.html.twig', [

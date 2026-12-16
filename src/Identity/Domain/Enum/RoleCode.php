@@ -24,4 +24,34 @@ enum RoleCode: string
             self::USER => 'Базовая роль зарегистрированного пользователя.',
         };
     }
+
+    public function pluralLabel(): string
+    {
+        return match ($this) {
+            self::ADMIN => 'Администраторы',
+            self::USER => 'Зарегистрированные пользователи',
+        };
+    }
+
+    public function level(): int
+    {
+        return match ($this) {
+            self::ADMIN => 100,
+            self::USER => 10,
+        };
+    }
+
+    /**
+     * @return array<string, string> label => value
+     */
+    public static function choices(): array
+    {
+        $choices = [];
+
+        foreach (self::cases() as $case) {
+            $choices[$case->label()] = $case->value;
+        }
+
+        return $choices;
+    }
 }

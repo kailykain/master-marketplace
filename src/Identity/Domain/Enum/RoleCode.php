@@ -17,6 +17,17 @@ enum RoleCode: string
         };
     }
 
+    /**
+     * Уровень роли для правила «создавать роли своего уровня и ниже».
+     */
+    public function level(): int
+    {
+        return match ($this) {
+            self::ADMIN => 100,
+            self::USER => 10,
+        };
+    }
+
     public function description(): string
     {
         return match ($this) {

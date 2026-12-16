@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Domain\Entity;
 
+use App\Identity\Domain\Enum\PermissionCode;
 use App\Identity\Infrastructure\Doctrine\Repository\RoleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -37,6 +38,12 @@ final class Role
 
     #[ORM\Column]
     private bool $isSystem;
+
+    /**
+     * @var list<string> коды прав PermissionCode
+     */
+    #[ORM\Column(type: 'json')]
+    private array $permissions = [];
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
@@ -94,6 +101,52 @@ final class Role
     public function isSystem(): bool
     {
         return $this->isSystem;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getPermissions(): array
+    {
+        return $this->permissions;
+    }
+
+    /**
+     * @param array<int, string|PermissionCode> $permissions
+     */
+    public function setPermissions(array $permissions): void
+    {
+        $codes = [];
+
+        foreach ($permissions as $permission) {
+            $code = $permission instanceof PermissionCode ? $permission->value : $permission;
+
+            if (null !== PermissionCode::tryFrom($code)) {
+                $codes[] = $code;
+            }
+        }
+
+        $this->permissions = array_values(array_unique($codes));
+    }
+
+    public function hasPermission(string $code): bool
+    {
+        return \in_array($code, $this->permissions, true);
+    }
+
+    public function grantPermission(PermissionCode $permission): void
+    {
+        if (!$this->hasPermission($permission->value)) {
+            $this->permissions[] = $permission->value;
+        }
+    }
+
+    public function revokePermission(PermissionCode $permission): void
+    {
+        $this->permissions = array_values(array_filter(
+            $this->permissions,
+            static fn (string $code): bool => $code !== $permission->value,
+        ));
     }
 
     public function getCreatedAt(): \DateTimeImmutable

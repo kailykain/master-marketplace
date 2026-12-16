@@ -43,6 +43,12 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255)]
     private string $password;
 
+    /**
+     * Транзиентное поле для форм (EasyAdmin): в БД не сохраняется,
+     * хешируется в application-сервисе перед записью.
+     */
+    private ?string $plainPassword = null;
+
     #[ORM\Column(length: 16, enumType: UserStatus::class)]
     private UserStatus $status = UserStatus::ACTIVE;
 
@@ -55,7 +61,7 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $deletedAt = null;
 
-    public function __construct(string $email, string $password)
+    public function __construct(string $email = '', string $password = '')
     {
         $this->email = self::normalizeEmail($email);
         $this->password = $password;
@@ -144,6 +150,26 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->password = $password;
     }
 
+    public function getPlainPassword(): ?string
+    {
+        return $this->plainPassword;
+    }
+
+    public function setPlainPassword(?string $plainPassword): void
+    {
+        $this->plainPassword = $plainPassword;
+    }
+
+    public function setEmail(string $email): void
+    {
+        $this->changeEmail($email);
+    }
+
+    public function setStatus(UserStatus $status): void
+    {
+        $this->status = $status;
+    }
+
     public function getStatus(): UserStatus
     {
         return $this->status;
@@ -205,17 +231,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->email;
     }
 
-    /**
-     * @return non-empty-string
-     */
     private static function normalizeEmail(string $email): string
     {
-        $normalized = mb_strtolower(trim($email));
-
-        if ('' === $normalized) {
-            throw new \InvalidArgumentException('Email не может быть пустым.');
-        }
-
-        return $normalized;
+        return mb_strtolower(trim($email));
     }
 }

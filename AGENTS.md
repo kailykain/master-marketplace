@@ -152,13 +152,18 @@ Three specifics worth spelling out, because they are easy to get wrong:
 
 ## Testing
 
-Install `symfony/test-pack` if it isn't already. Functional/HTTP tests extend
-`WebTestCase`; service-level tests extend `KernelTestCase`. Run
-`PHP_CONTAINER=mmp_php php bin/phpunit -c phpunit.dist.xml`. The project uses a
-non-standard PHPUnit config filename (`phpunit.dist.xml`), so `-c` is required;
-without it PHPUnit does not load the test environment. A feature isn't done
-until it has a test that exercises it the way a caller would, an HTTP request for
-a controller or a service call for a service, not just "it didn't throw."
+**По умолчанию тесты не создаются.** Агент не пишет тесты как часть фичи и не
+считает отсутствие тестов блокером — тесты добавляются только по явному запросу
+пользователя. Если запроса на тесты нет, ограничься самой фичей и её ручной
+проверкой.
+
+Когда тесты всё же запрошены: установи `symfony/test-pack`, если его ещё нет.
+Functional/HTTP tests расширяют `WebTestCase`, service-level tests —
+`KernelTestCase`. Запуск: `PHP_CONTAINER=mmp_php php bin/phpunit -c phpunit.dist.xml`.
+В проекте нестандартное имя конфига PHPUnit (`phpunit.dist.xml`), поэтому `-c`
+обязателен; без него тестовое окружение не поднимется. Пиши тест, который
+проверяет фичу так, как её вызывает реальный потребитель: HTTP-запрос для
+контроллера, вызов метода для сервиса, а не просто "не бросило исключение".
 
 - `tests/bootstrap.php` forces `APP_ENV=test`, because the dev container sets
   `APP_ENV=dev` in its environment.

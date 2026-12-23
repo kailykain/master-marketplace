@@ -10,6 +10,8 @@
 
 # VSCode settings
 /.vscode
+/.kilocode
+/.kilo
 
 /.env
 /.env.local
@@ -34,3 +36,5 @@
 /.php-cs-fixer.php
 /.php-cs-fixer.cache
 ###< friendsofphp/php-cs-fixer ###
+
+/screenshots

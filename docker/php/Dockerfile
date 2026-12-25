@@ -18,8 +18,23 @@ RUN install-php-extensions \
     redis
 # Установка composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Установка nginx
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nginx \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /etc/nginx/sites-enabled/default
+
 # Копируем базовый конфиг для PHP
 COPY ./conf/php.ini /usr/local/etc/php/php.ini
+# Копируем конфиг nginx (server-блок на порту 8008, корень /app)
+COPY ./conf/nginx.conf /etc/nginx/conf.d/default.conf
+# Копируем скрипт запуска php-fpm + nginx
+COPY ./start.sh /usr/local/bin/start.sh
+RUN chmod +x /usr/local/bin/start.sh
+
+# Запускаем nginx + php-fpm
+CMD ["/usr/local/bin/start.sh"]
 
 # --- Этап для РАЗРАБОТКИ (dev) ---
 FROM php_base AS php_dev

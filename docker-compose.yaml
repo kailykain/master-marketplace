@@ -12,7 +12,6 @@ services:
     container_name: mmp_php
     ports:
       - "8001:80"
-      - "9185:9000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

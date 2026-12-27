@@ -4,6 +4,12 @@ Symfony 8.1 modular monolith (ExpertPro). PHP 8.5, PostgreSQL 18, Twig + Stimulu
 via AssetMapper + Tailwind 4 (symfonycasts/tailwind-bundle). No Node/Webpack.
 Modules: `src/Admin`, `src/Identity`, `src/Site`.
 
+## Search
+- Always start codebase exploration with the semantic codebase search tool (LanceDB index).
+- Fall back to exact regex/text or file-name search only for specific symbol names or not indexed files.
+- Read full files only after locating exact paths through search.
+
+
 ## Execution (critical)
 
 - **Never run host PHP.** All PHP runs in Docker, non-interactive:
@@ -55,8 +61,3 @@ No tests by default — write them only on explicit request. When requested:
 functional → `WebTestCase`, service-level → `KernelTestCase`; test the feature the way its
 real consumer calls it. `tests/bootstrap.php` forces `APP_ENV=test`; test DB name gets
 `_test` suffix. Maker prompts and interactive commands hang — always non-interactive.
-
-## Planning
-
-Save an execution plan to `plan/<task>.md` before non-trivial work: structures, file/class
-names, signatures, step order, done-criteria — **no implementation code in the plan**.
